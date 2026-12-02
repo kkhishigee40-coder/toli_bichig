@@ -1,0 +1,157 @@
+﻿using System.Runtime.InteropServices;
+
+namespace toli_bichig
+{
+    public partial class Form1 : Form
+    {
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        private record WordRow(int Id, string En, string Mn, string Ru);
+
+        private readonly List<WordRow> words = new();
+        private readonly List<string> savedWords = new();
+        private int nextId = 1;
+
+        public Form1() => InitializeComponent();
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            SendMessage(txtSearch.Handle, EM_SETCUEBANNER, 1, "Хайх үг...");
+            dgvSaved.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvSaved.EnableHeadersVisualStyles = false;
+            dgvSaved.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(198, 239, 173);
+            dgvSaved.ColumnHeadersDefaultCellStyle.ForeColor = Color.SeaGreen;
+
+            SeedOneToTen();
+
+            cmbLang.SelectedIndexChanged += (_, _) => RenderWords();
+            dgvWords.SelectionChanged += (_, _) => FillInputs();
+            btnAdd.Click += (_, _) => AddWord();
+            btnEdit.Click += (_, _) => EditWord();
+            btnDelete.Click += (_, _) => DeleteWord();
+            btnClear.Click += (_, _) => ClearAll();
+            btnSave.Click += (_, _) => SaveWord();
+
+            if (cmbLang.Items.Count > 0) cmbLang.SelectedIndex = 0;
+            RenderWords();
+            RenderSaved();
+        }
+
+        private void SeedOneToTen()
+        {
+            (string en, string mn, string ru)[] items =
+            [
+                ("one", "нэг", "один"),
+                ("two", "хоёр", "два"),
+                ("three", "гурав", "три"),
+                ("four", "дөрөв", "четыре"),
+                ("five", "тав", "пять"),
+                ("six", "зургаа", "шесть"),
+                ("seven", "долоо", "семь"),
+                ("eight", "найм", "восемь"),
+                ("nine", "ес", "девять"),
+                ("ten", "арав", "десять")
+            ];
+
+            words.Clear();
+            nextId = 1;
+            foreach (var (en, mn, ru) in items)
+                words.Add(new WordRow(nextId++, en, mn, ru));
+        }
+
+        private void RenderWords()
+        {
+            string q = txtSearch.Text.Trim();
+            int lang = cmbLang.SelectedIndex;
+            dgvWords.Rows.Clear();
+
+            foreach (var w in words)
+            {
+                bool match = string.IsNullOrEmpty(q) ||
+                    ((lang <= 0 || lang == 1) && w.En.Contains(q, StringComparison.CurrentCultureIgnoreCase)) ||
+                    ((lang <= 0 || lang == 2) && w.Mn.Contains(q, StringComparison.CurrentCultureIgnoreCase)) ||
+                    ((lang <= 0 || lang == 3) && w.Ru.Contains(q, StringComparison.CurrentCultureIgnoreCase));
+
+                if (match) dgvWords.Rows.Add(w.Id, w.En, w.Mn, w.Ru);
+            }
+            UpdateStatus();
+        }
+
+        private void RenderSaved()
+        {
+            dgvSaved.Rows.Clear();
+            foreach (var s in savedWords) dgvSaved.Rows.Add(s);
+            lbl1.Visible = savedWords.Count == 0;
+            UpdateStatus();
+        }
+
+        private void UpdateStatus() =>
+            lblStatus.Text = $"Нийт: {words.Count} үг · Санасан: {savedWords.Count}";
+
+        private void FillInputs()
+        {
+            if (dgvWords.CurrentRow == null) return;
+            txtEn.Text = dgvWords.CurrentRow.Cells["colEn"].Value?.ToString() ?? "";
+            txtMn.Text = dgvWords.CurrentRow.Cells["colMn"].Value?.ToString() ?? "";
+            txtRu.Text = dgvWords.CurrentRow.Cells["colRu"].Value?.ToString() ?? "";
+        }
+
+        private int SelectedId() =>
+            dgvWords.CurrentRow == null ? -1 : Convert.ToInt32(dgvWords.CurrentRow.Cells["colNo"].Value);
+
+        private void AddWord()
+        {
+            string en = txtEn.Text.Trim(), mn = txtMn.Text.Trim(), ru = txtRu.Text.Trim();
+            if (en == "" && mn == "" && ru == "") { MessageBox.Show("Үгээ оруулна уу."); return; }
+
+            words.Add(new WordRow(nextId++, en, mn, ru));
+            txtEn.Clear(); txtMn.Clear(); txtRu.Clear();
+            RenderWords();
+        }
+
+        private void EditWord()
+        {
+            int id = SelectedId();
+            int idx = words.FindIndex(x => x.Id == id);
+            if (idx < 0) { MessageBox.Show("Засах мөрөө сонгоно уу."); return; }
+
+            words[idx] = new WordRow(id, txtEn.Text.Trim(), txtMn.Text.Trim(), txtRu.Text.Trim());
+            RenderWords();
+        }
+
+        private void DeleteWord()
+        {
+            int id = SelectedId();
+            int idx = words.FindIndex(x => x.Id == id);
+            if (idx < 0) { MessageBox.Show("Устгах мөрөө сонгоно уу."); return; }
+
+            words.RemoveAt(idx);
+            RenderWords();
+        }
+
+        private void ClearAll()
+        {
+            txtEn.Clear(); txtMn.Clear(); txtRu.Clear(); txtSearch.Clear();
+            if (cmbLang.Items.Count > 0) cmbLang.SelectedIndex = 0;
+            RenderWords();
+        }
+
+        private void SaveWord()
+        {
+            if (dgvWords.CurrentRow == null) { MessageBox.Show("Санах үгээ сонгоно уу."); return; }
+            string en = dgvWords.CurrentRow.Cells["colEn"].Value?.ToString() ?? "";
+            string mn = dgvWords.CurrentRow.Cells["colMn"].Value?.ToString() ?? "";
+            string entry = $"{en} - {mn}";
+
+            if (!savedWords.Contains(entry))
+            {
+                savedWords.Add(entry);
+                RenderSaved();
+            }
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e) => RenderWords();
+    }
+}
