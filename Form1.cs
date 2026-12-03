@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System.Text.Json;
 
 namespace toli_bichig
 {
@@ -8,11 +9,22 @@ namespace toli_bichig
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
         private const int EM_SETCUEBANNER = 0x1501;
 
-        private record WordRow(int Id, string En, string Mn, string Ru);
+        public record WordRow(int Id, string En, string Mn, string Ru);
+        public record SaveData(List<WordRow> Words, List<string> Saved);
 
         private readonly List<WordRow> words = new();
         private readonly List<string> savedWords = new();
         private int nextId = 1;
+
+        private static readonly string DataDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "toli_bichig");
+        private static readonly string DataFile = Path.Combine(DataDir, "data.json");
+
+        private static readonly JsonSerializerOptions JsonOpts = new()
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
 
         public Form1() => InitializeComponent();
 
@@ -24,7 +36,7 @@ namespace toli_bichig
             dgvSaved.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(198, 239, 173);
             dgvSaved.ColumnHeadersDefaultCellStyle.ForeColor = Color.SeaGreen;
 
-            SeedOneToTen();
+            if (!LoadFromDisk()) SeedOneToTen();
 
             cmbLang.SelectedIndexChanged += (_, _) => RenderWords();
             dgvWords.SelectionChanged += DgvWords_SelectionChanged;
@@ -41,6 +53,43 @@ namespace toli_bichig
 
         private void DgvWords_SelectionChanged(object? sender, EventArgs e) => FillInputs();
 
+        // ---------- Файлд хадгалах / унших ----------
+        private void SaveToDisk()
+        {
+            try
+            {
+                Directory.CreateDirectory(DataDir);
+                string json = JsonSerializer.Serialize(new SaveData(words, savedWords), JsonOpts);
+                File.WriteAllText(DataFile, json);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Хадгалахад алдаа гарлаа: " + ex.Message);
+            }
+        }
+
+        private bool LoadFromDisk()
+        {
+            try
+            {
+                if (!File.Exists(DataFile)) return false;
+                var data = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(DataFile));
+                if (data == null || data.Words == null) return false;
+
+                words.Clear();
+                words.AddRange(data.Words);
+                savedWords.Clear();
+                if (data.Saved != null) savedWords.AddRange(data.Saved);
+                nextId = words.Count == 0 ? 1 : words.Max(w => w.Id) + 1;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // ---------- Анхны өгөгдөл ----------
         private void SeedOneToTen()
         {
             (string en, string mn, string ru)[] items =
@@ -63,6 +112,7 @@ namespace toli_bichig
                 words.Add(new WordRow(nextId++, en, mn, ru));
         }
 
+        // ---------- Харуулах ----------
         private void RenderWords()
         {
             string q = txtSearch.Text.Trim();
@@ -103,12 +153,14 @@ namespace toli_bichig
         private int SelectedId() =>
             dgvWords.CurrentRow == null ? -1 : Convert.ToInt32(dgvWords.CurrentRow.Cells["colNo"].Value);
 
+        // ---------- Үйлдлүүд ----------
         private void AddWord()
         {
             string en = txtEn.Text.Trim(), mn = txtMn.Text.Trim(), ru = txtRu.Text.Trim();
             if (en == "" && mn == "" && ru == "") { MessageBox.Show("Үгээ оруулна уу."); return; }
 
             words.Add(new WordRow(nextId++, en, mn, ru));
+            SaveToDisk();
             txtEn.Clear(); txtMn.Clear(); txtRu.Clear();
             RenderWords();
         }
@@ -120,6 +172,7 @@ namespace toli_bichig
             if (idx < 0) { MessageBox.Show("Засах мөрөө сонгоно уу."); return; }
 
             words[idx] = new WordRow(id, txtEn.Text.Trim(), txtMn.Text.Trim(), txtRu.Text.Trim());
+            SaveToDisk();
             RenderWords();
         }
 
@@ -130,6 +183,7 @@ namespace toli_bichig
             if (idx < 0) { MessageBox.Show("Устгах мөрөө сонгоно уу."); return; }
 
             words.RemoveAt(idx);
+            SaveToDisk();
             RenderWords();
         }
 
@@ -164,6 +218,7 @@ namespace toli_bichig
             if (!savedWords.Contains(entry))
             {
                 savedWords.Add(entry);
+                SaveToDisk();
                 RenderSaved();
             }
         }
