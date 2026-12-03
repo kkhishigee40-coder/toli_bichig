@@ -27,7 +27,7 @@ namespace toli_bichig
             SeedOneToTen();
 
             cmbLang.SelectedIndexChanged += (_, _) => RenderWords();
-            dgvWords.SelectionChanged += (_, _) => FillInputs();
+            dgvWords.SelectionChanged += DgvWords_SelectionChanged;
             btnAdd.Click += (_, _) => AddWord();
             btnEdit.Click += (_, _) => EditWord();
             btnDelete.Click += (_, _) => DeleteWord();
@@ -38,6 +38,8 @@ namespace toli_bichig
             RenderWords();
             RenderSaved();
         }
+
+        private void DgvWords_SelectionChanged(object? sender, EventArgs e) => FillInputs();
 
         private void SeedOneToTen()
         {
@@ -133,9 +135,22 @@ namespace toli_bichig
 
         private void ClearAll()
         {
-            txtEn.Clear(); txtMn.Clear(); txtRu.Clear(); txtSearch.Clear();
+            dgvWords.SelectionChanged -= DgvWords_SelectionChanged;
+
+            txtEn.Clear();
+            txtMn.Clear();
+            txtRu.Clear();
+            txtSearch.Clear();
+
+            dgvWords.CurrentCell = null;
+            dgvWords.ClearSelection();
+            dgvSaved.ClearSelection();
+
             if (cmbLang.Items.Count > 0) cmbLang.SelectedIndex = 0;
+
             RenderWords();
+            dgvWords.SelectionChanged += DgvWords_SelectionChanged;
+            txtEn.Focus();
         }
 
         private void SaveWord()
@@ -143,7 +158,8 @@ namespace toli_bichig
             if (dgvWords.CurrentRow == null) { MessageBox.Show("Санах үгээ сонгоно уу."); return; }
             string en = dgvWords.CurrentRow.Cells["colEn"].Value?.ToString() ?? "";
             string mn = dgvWords.CurrentRow.Cells["colMn"].Value?.ToString() ?? "";
-            string entry = $"{en} - {mn}";
+            string ru = dgvWords.CurrentRow.Cells["colRu"].Value?.ToString() ?? "";
+            string entry = $"{en} - {mn} - {ru}";
 
             if (!savedWords.Contains(entry))
             {
@@ -153,5 +169,23 @@ namespace toli_bichig
         }
 
         private void txtSearch_TextChanged(object sender, EventArgs e) => RenderWords();
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            string aboutText =
+                "Толь бичиг\n" +
+                "Хувилбар: 1.0.0.0\n\n" +
+                "Англи – Монгол – Орос толь бичиг.\n\n" +
+                "Оюутны код: M.IT24D009\n" +
+                "Оюутан: Б.Хишигжаргал\n" +
+                "Copyright © 2026";
+
+            MessageBox.Show(
+                aboutText,
+                "Програмын тухай",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+        }
     }
 }

@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             lblSearch = new Label();
             lblLang = new Label();
             txtSearch = new TextBox();
@@ -56,6 +56,7 @@
             btnSave = new Button();
             lblStatus = new ToolStripStatusLabel();
             statusStrip1 = new StatusStrip();
+            btnAbout = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvWords).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvSaved).BeginInit();
             statusStrip1.SuspendLayout();
@@ -91,7 +92,7 @@
             // 
             cmbLang.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbLang.FormattingEnabled = true;
-            cmbLang.Items.AddRange(new object[] { "Бүгд", "Англи", "Монгол", "Орос" });
+            cmbLang.Items.AddRange(new object[] { "Англи", "Монгол", "Орос" });
             cmbLang.Location = new Point(494, 28);
             cmbLang.Name = "cmbLang";
             cmbLang.Size = new Size(121, 25);
@@ -166,7 +167,6 @@
             lbl1.Size = new Size(53, 17);
             lbl1.TabIndex = 10;
             lbl1.Text = "Хоосон";
-           
             // 
             // dgvSaved
             // 
@@ -175,14 +175,14 @@
             dgvSaved.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvSaved.BackgroundColor = Color.White;
             dgvSaved.BorderStyle = BorderStyle.None;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = Color.FromArgb(198, 239, 173);
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 204);
-            dataGridViewCellStyle3.ForeColor = Color.DarkSeaGreen;
-            dataGridViewCellStyle3.SelectionBackColor = Color.LightGreen;
-            dataGridViewCellStyle3.SelectionForeColor = Color.LightGreen;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            dgvSaved.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(198, 239, 173);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 204);
+            dataGridViewCellStyle1.ForeColor = Color.DarkSeaGreen;
+            dataGridViewCellStyle1.SelectionBackColor = Color.LightGreen;
+            dataGridViewCellStyle1.SelectionForeColor = Color.LightGreen;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvSaved.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvSaved.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvSaved.Columns.AddRange(new DataGridViewColumn[] { colSaved });
             dgvSaved.EnableHeadersVisualStyles = false;
@@ -305,7 +305,6 @@
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(134, 17);
             lblStatus.Text = "Нийт: 10 үг · Санасан: 0";
-          
             // 
             // statusStrip1
             // 
@@ -316,11 +315,22 @@
             statusStrip1.TabIndex = 22;
             statusStrip1.Text = "statusStrip1";
             // 
+            // btnAbout
+            // 
+            btnAbout.Location = new Point(540, 316);
+            btnAbout.Name = "btnAbout";
+            btnAbout.Size = new Size(75, 23);
+            btnAbout.TabIndex = 23;
+            btnAbout.Text = "Тухай";
+            btnAbout.UseVisualStyleBackColor = true;
+            btnAbout.Click += button1_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(632, 410);
+            Controls.Add(btnAbout);
             Controls.Add(statusStrip1);
             Controls.Add(btnSave);
             Controls.Add(btnClear);
@@ -383,5 +393,6 @@
         private Button btnSave;
         private ToolStripStatusLabel lblStatus;
         private StatusStrip statusStrip1;
+        private Button btnAbout;
     }
 }
